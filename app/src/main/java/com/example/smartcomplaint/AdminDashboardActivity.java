@@ -34,26 +34,19 @@ public class AdminDashboardActivity extends AppCompatActivity {
         btnLogout = findViewById(R.id.btnLogout);
 
         loadDashboardCounts();
-
         btnViewComplaints.setOnClickListener(v -> {
-            Toast.makeText(this,
-                    "Complaint list will be implemented next",
-                    Toast.LENGTH_SHORT).show();
+            android.content.Intent intent = new android.content.Intent(AdminDashboardActivity.this, AdminComplaintsActivity.class);
+            startActivity(intent);
         });
-
         btnSearchComplaints.setOnClickListener(v -> {
-            Toast.makeText(this,
-                    "Search and filters will be implemented later",
-                    Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Search and filters will be implemented later", Toast.LENGTH_SHORT).show();
         });
-
         btnLogout.setOnClickListener(v -> finish());
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-
         if (databaseHelper != null) {
             loadDashboardCounts();
         }
@@ -61,16 +54,9 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
     private void loadDashboardCounts() {
 
-        tvTotal.setText(String.valueOf(
-                databaseHelper.getTotalComplaints()));
-
-        tvReported.setText(String.valueOf(
-                databaseHelper.getComplaintCountByStatus("Reported")));
-
-        tvInProgress.setText(String.valueOf(
-                databaseHelper.getComplaintCountByStatus("In Progress")));
-
-        tvResolved.setText(String.valueOf(
-                databaseHelper.getComplaintCountByStatus("Resolved")));
+        tvTotal.setText(String.valueOf(databaseHelper.getTotalComplaints()));
+        tvReported.setText(String.valueOf(databaseHelper.getComplaintCountByStatus("Reported")));
+        tvInProgress.setText(String.valueOf(databaseHelper.getComplaintCountByStatus("In Progress")));
+        tvResolved.setText(String.valueOf(databaseHelper.getComplaintCountByStatus("Resolved")));
     }
 }

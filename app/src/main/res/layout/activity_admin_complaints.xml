@@ -1,0 +1,48 @@
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:background="#F5F7FB">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="All Complaints"
+        android:textSize="27sp"
+        android:textStyle="bold"
+        android:textColor="#172554"
+        android:layout_marginBottom="12dp" />
+
+    <TextView
+        android:id="@+id/tvComplaintCount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Total Complaints: 0"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="#475569"
+        android:layout_marginBottom="15dp" />
+
+    <TextView
+        android:id="@+id/tvEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="No complaints have been submitted yet."
+        android:textSize="16sp"
+        android:textColor="#64748B"
+        android:gravity="center"
+        android:padding="25dp"
+        android:visibility="gone" />
+
+    <ListView
+        android:id="@+id/lvComplaints"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="#CBD5E1"
+        android:dividerHeight="1dp"
+        android:padding="5dp" />
+
+</LinearLayout>

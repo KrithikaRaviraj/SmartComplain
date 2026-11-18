@@ -199,7 +199,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private boolean verifyPassword(String password, String storedHash) {
         try {
             String[] parts = storedHash.split(":");
-
             int iterations = Integer.parseInt(parts[0]);
             byte[] salt = Base64.decode(parts[1], Base64.NO_WRAP);
             byte[] originalHash = Base64.decode(parts[2], Base64.NO_WRAP);
@@ -209,10 +208,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     iterations,
                     256
             );
-
             SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
             byte[] enteredHash = factory.generateSecret(spec).getEncoded();
-
             return java.security.MessageDigest.isEqual(originalHash, enteredHash);
         } catch (Exception e) {
             return false;
@@ -235,53 +232,56 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         boolean adminExists = cursor.moveToFirst();
         cursor.close();
-
         if (!adminExists) {
             ContentValues values = new ContentValues();
-
             values.put("name", "System Administrator");
             values.put("usn", (String) null);
             values.put("email", adminEmail);
             values.put("password_hash", hashPassword("Admin@123"));
             values.put("role", "Admin");
-
             db.insert(TABLE_USERS, null, values);
         }
     }
 
     // Get the total number of complaints
     public int getTotalComplaints() {
-
         SQLiteDatabase db = this.getReadableDatabase();
-
         Cursor cursor = db.rawQuery(
                 "SELECT COUNT(*) FROM " + TABLE_COMPLAINTS,
                 null
         );
-
         int count = 0;
-
         if (cursor.moveToFirst()) {
             count = cursor.getInt(0);
         }
-
         cursor.close();
         return count;
     }
     public int getComplaintCountByStatus(String status) {
-
         SQLiteDatabase db = this.getReadableDatabase();
-
         Cursor cursor = db.rawQuery(
                 "SELECT COUNT(*) FROM " + TABLE_COMPLAINTS + " WHERE status = ?",
                 new String[]{status}
         );
-
         int count = 0;
         if (cursor.moveToFirst()) {
             count = cursor.getInt(0);
         }
         cursor.close();
         return count;
+    }
+
+    // Retrieve all complaints submitted by students
+    public Cursor getAllComplaints() {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query =
+                "SELECT c.complaint_id, c.title, c.category, " +
+                        "c.priority, c.status, c.created_at, " +
+                        "u.name AS student_name, u.usn AS student_usn " +
+                        "FROM Complaints c " +
+                        "LEFT JOIN Users u ON c.user_id = u.user_id " +
+                        "ORDER BY c.complaint_id DESC";
+
+        return db.rawQuery(query, null);
     }
 }
