@@ -1,5 +1,6 @@
 
 package com.example.smartcomplaint.database;
+
 import android.database.Cursor;
 import java.util.Arrays;
 import android.content.Context;
@@ -161,6 +162,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             return null;
         }
     }
+
     public int loginUser(String email, String password,
                          String expectedRole) {
 
@@ -180,16 +182,21 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             if (!cursor.moveToFirst()) {
                 return -1;
             }
+
             int userId = cursor.getInt(cursor.getColumnIndexOrThrow("user_id"));
             String storedHash = cursor.getString(cursor.getColumnIndexOrThrow("password_hash"));
             String storedRole = cursor.getString(cursor.getColumnIndexOrThrow("role"));
+
             if (!storedRole.equals(expectedRole)) {
                 return -3;
             }
+
             if (!verifyPassword(password, storedHash)) {
                 return -2;
             }
+
             return userId;
+
         } finally {
             cursor.close();
         }
@@ -197,20 +204,30 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Verify entered password using the original stored salt
     private boolean verifyPassword(String password, String storedHash) {
+
         try {
             String[] parts = storedHash.split(":");
             int iterations = Integer.parseInt(parts[0]);
+
             byte[] salt = Base64.decode(parts[1], Base64.NO_WRAP);
             byte[] originalHash = Base64.decode(parts[2], Base64.NO_WRAP);
+
             KeySpec spec = new PBEKeySpec(
                     password.toCharArray(),
                     salt,
                     iterations,
                     256
             );
-            SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
+
+            SecretKeyFactory factory =
+                    SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
+
             byte[] enteredHash = factory.generateSecret(spec).getEncoded();
-            return java.security.MessageDigest.isEqual(originalHash, enteredHash);
+
+            return java.security.MessageDigest.isEqual(
+                    originalHash, enteredHash
+            );
+
         } catch (Exception e) {
             return false;
         }
@@ -218,8 +235,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Create a default admin account if one does not exist
     public void ensureDefaultAdmin() {
+
         SQLiteDatabase db = this.getWritableDatabase();
+
         String adminEmail = "admin@smartcomplaint.com";
+
         Cursor cursor = db.query(
                 TABLE_USERS,
                 new String[]{"user_id"},
@@ -232,48 +252,71 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         boolean adminExists = cursor.moveToFirst();
         cursor.close();
+
         if (!adminExists) {
+
             ContentValues values = new ContentValues();
+
             values.put("name", "System Administrator");
             values.put("usn", (String) null);
             values.put("email", adminEmail);
             values.put("password_hash", hashPassword("Admin@123"));
             values.put("role", "Admin");
+
             db.insert(TABLE_USERS, null, values);
         }
     }
 
     // Get the total number of complaints
     public int getTotalComplaints() {
+
         SQLiteDatabase db = this.getReadableDatabase();
+
         Cursor cursor = db.rawQuery(
                 "SELECT COUNT(*) FROM " + TABLE_COMPLAINTS,
                 null
         );
+
         int count = 0;
+
         if (cursor.moveToFirst()) {
             count = cursor.getInt(0);
         }
+
         cursor.close();
+
         return count;
     }
+
+    // Get complaint count by status
     public int getComplaintCountByStatus(String status) {
+
         SQLiteDatabase db = this.getReadableDatabase();
+
         Cursor cursor = db.rawQuery(
                 "SELECT COUNT(*) FROM " + TABLE_COMPLAINTS + " WHERE status = ?",
                 new String[]{status}
         );
+
         int count = 0;
+
         if (cursor.moveToFirst()) {
             count = cursor.getInt(0);
         }
+
         cursor.close();
+
         return count;
     }
 
     // Retrieve all complaints submitted by students
-    public Cursor getFilteredComplaints(String searchText, String status, String priority) {
+    public Cursor getFilteredComplaints(
+            String searchText,
+            String status,
+            String priority) {
+
         SQLiteDatabase db = this.getReadableDatabase();
+
         String query =
                 "SELECT c.complaint_id, c.title, c.category, " +
                         "c.priority, c.status, c.created_at, " +
@@ -284,37 +327,163 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         "OR u.usn LIKE ? OR c.category LIKE ?) ";
 
         ArrayList<String> args = new ArrayList<>();
+
         String search = "%" + searchText + "%";
+
         args.add(search);
         args.add(search);
         args.add(search);
         args.add(search);
+
         if (!status.equals("All")) {
             query += "AND c.status = ? ";
             args.add(status);
         }
+
         if (!priority.equals("All")) {
             query += "AND c.priority = ? ";
             args.add(priority);
         }
+
         query += "ORDER BY c.complaint_id DESC";
+
         return db.rawQuery(query, args.toArray(new String[0]));
     }
 
-    public android.database.Cursor getComplaintById(int complaintId) {
+    // Get complaint by ID
+    public Cursor getComplaintById(int complaintId) {
+
         SQLiteDatabase db = this.getReadableDatabase();
-        return db.rawQuery("SELECT * FROM Complaints WHERE complaint_id = ?", new String[]{String.valueOf(complaintId)}
+
+        return db.rawQuery(
+                "SELECT * FROM Complaints WHERE complaint_id = ?",
+                new String[]{String.valueOf(complaintId)}
         );
     }
 
+    // Assign complaint to staff or department
+
     public boolean assignComplaint(int complaintId, String assignedTo) {
+
         SQLiteDatabase db = this.getWritableDatabase();
-        android.content.ContentValues values = new android.content.ContentValues();
-        values.put("assigned_to", assignedTo);
-        int rows = db.update(TABLE_COMPLAINTS, values, "complaint_id = ?", new String[]{String.valueOf(complaintId)});
-        return rows > 0;
+
+        try {
+            db.beginTransaction();
+
+            // Get current complaint status
+            android.database.Cursor cursor = db.rawQuery(
+                    "SELECT status FROM Complaints WHERE complaint_id = ?",
+                    new String[]{String.valueOf(complaintId)}
+            );
+
+            if (!cursor.moveToFirst()) {
+                cursor.close();
+                return false;
+            }
+
+            String oldStatus = cursor.getString(0);
+            cursor.close();
+
+            // Resolved complaints cannot be reassigned
+            if ("Resolved".equals(oldStatus)) {
+                return false;
+            }
+
+            // Update assigned staff or department
+            android.content.ContentValues values =
+                    new android.content.ContentValues();
+
+            values.put("assigned_to", assignedTo);
+
+            int rows = db.update(
+                    TABLE_COMPLAINTS,
+                    values,
+                    "complaint_id = ?",
+                    new String[]{String.valueOf(complaintId)}
+            );
+
+            if (rows == 0) {
+                return false;
+            }
+
+            // Change status to Assigned if it has not
+            // already progressed beyond that stage
+            if (getStatusOrder(oldStatus) < getStatusOrder("Assigned")) {
+
+                android.content.ContentValues statusValues =
+                        new android.content.ContentValues();
+
+                statusValues.put("status", "Assigned");
+
+                db.update(
+                        TABLE_COMPLAINTS,
+                        statusValues,
+                        "complaint_id = ?",
+                        new String[]{String.valueOf(complaintId)}
+                );
+
+                String updatedAt = new java.text.SimpleDateFormat(
+                        "yyyy-MM-dd HH:mm:ss",
+                        java.util.Locale.getDefault()
+                ).format(new java.util.Date());
+
+                android.content.ContentValues historyValues =
+                        new android.content.ContentValues();
+
+                historyValues.put("complaint_id", complaintId);
+                historyValues.put("old_status", oldStatus);
+                historyValues.put("new_status", "Assigned");
+                historyValues.put("remarks", "Complaint assigned to " + assignedTo);
+                historyValues.put("updated_at", updatedAt);
+
+                long historyId = db.insert(
+                        TABLE_STATUS_HISTORY,
+                        null,
+                        historyValues
+                );
+
+                if (historyId == -1) {
+                    return false;
+                }
+            }
+
+            db.setTransactionSuccessful();
+            return true;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+
+        } finally {
+            db.endTransaction();
+        }
+    }
+    // Get the order of each complaint status
+    private int getStatusOrder(String status) {
+
+        switch (status) {
+
+            case "Reported":
+                return 1;
+
+            case "Acknowledged":
+                return 2;
+
+            case "Assigned":
+                return 3;
+
+            case "In Progress":
+                return 4;
+
+            case "Resolved":
+                return 5;
+
+            default:
+                return -1;
+        }
     }
 
+    // Update complaint status with transition validation
     public boolean updateComplaintStatus(
             int complaintId,
             String newStatus,
@@ -322,7 +491,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         SQLiteDatabase db = this.getWritableDatabase();
 
-        android.database.Cursor cursor = null;
+        Cursor cursor = null;
 
         try {
             db.beginTransaction();
@@ -340,11 +509,26 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             }
 
             String oldStatus = cursor.getString(0);
+
             cursor.close();
             cursor = null;
 
-            // Do not record an update if the status has not changed
-            if (oldStatus.equals(newStatus)) {
+            // Validate the requested status
+            int oldOrder = getStatusOrder(oldStatus);
+            int newOrder = getStatusOrder(newStatus);
+
+            // Reject invalid status values
+            if (oldOrder == -1 || newOrder == -1) {
+                return false;
+            }
+
+            // Do not allow same status or backward movement
+            if (newOrder <= oldOrder) {
+                return false;
+            }
+
+            // Require remarks for every status update
+            if (remarks == null || remarks.trim().isEmpty()) {
                 return false;
             }
 
@@ -355,21 +539,28 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             ).format(new java.util.Date());
 
             // Update complaint status
-            android.content.ContentValues complaintValues =
-                    new android.content.ContentValues();
+            ContentValues complaintValues = new ContentValues();
 
             complaintValues.put("status", newStatus);
 
-            int rowsUpdated = db.update(TABLE_COMPLAINTS, complaintValues, "complaint_id = ?", new String[]{String.valueOf(complaintId)});
+            int rowsUpdated = db.update(
+                    TABLE_COMPLAINTS,
+                    complaintValues,
+                    "complaint_id = ?",
+                    new String[]{String.valueOf(complaintId)}
+            );
+
             if (rowsUpdated == 0) {
                 return false;
             }
+
             // Insert status history record
-            android.content.ContentValues historyValues = new android.content.ContentValues();
+            ContentValues historyValues = new ContentValues();
+
             historyValues.put("complaint_id", complaintId);
             historyValues.put("old_status", oldStatus);
             historyValues.put("new_status", newStatus);
-            historyValues.put("remarks", remarks);
+            historyValues.put("remarks", remarks.trim());
             historyValues.put("updated_at", updatedAt);
 
             long historyId = db.insert(
@@ -377,24 +568,35 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     null,
                     historyValues
             );
+
             if (historyId == -1) {
                 return false;
             }
+
             db.setTransactionSuccessful();
+
             return true;
+
         } catch (Exception e) {
+
             e.printStackTrace();
             return false;
+
         } finally {
+
             if (cursor != null) {
                 cursor.close();
             }
+
             db.endTransaction();
         }
     }
 
-    public android.database.Cursor getStatusHistory(int complaintId) {
+    // Get status history of a complaint
+    public Cursor getStatusHistory(int complaintId) {
+
         SQLiteDatabase db = this.getReadableDatabase();
+
         return db.rawQuery(
                 "SELECT old_status, new_status, remarks, updated_at " +
                         "FROM StatusHistory " +

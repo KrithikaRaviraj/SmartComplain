@@ -3,6 +3,7 @@ package com.example.smartcomplaint;
 
 import android.os.Bundle;
 import android.database.Cursor;
+import android.app.AlertDialog;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
@@ -76,7 +77,7 @@ public class ManageComplaintActivity extends AppCompatActivity {
             return;
         }
 
-        // Load complaint details and status history
+        // Load complaint details and history
         loadComplaintDetails();
         loadStatusHistory();
 
@@ -99,6 +100,7 @@ public class ManageComplaintActivity extends AppCompatActivity {
             );
 
             if (updated) {
+
                 Toast.makeText(this,
                         "Complaint assigned successfully",
                         Toast.LENGTH_SHORT).show();
@@ -106,6 +108,7 @@ public class ManageComplaintActivity extends AppCompatActivity {
                 finish();
 
             } else {
+
                 Toast.makeText(this,
                         "Assignment failed",
                         Toast.LENGTH_SHORT).show();
@@ -121,6 +124,7 @@ public class ManageComplaintActivity extends AppCompatActivity {
             String remarks = etStatusRemarks.getText()
                     .toString().trim();
 
+            // Every status update requires remarks
             if (remarks.isEmpty()) {
                 etStatusRemarks.setError(
                         "Please enter remarks"
@@ -128,32 +132,66 @@ public class ManageComplaintActivity extends AppCompatActivity {
                 return;
             }
 
-            boolean updated = databaseHelper.updateComplaintStatus(
-                    complaintId,
-                    newStatus,
-                    remarks
-            );
+            // Resolution-specific validation
+            if (newStatus.equals("Resolved") && remarks.isEmpty()) {
+                etStatusRemarks.setError(
+                        "Resolution remarks are required to resolve a complaint"
+                );
+                return;
+            }
 
-            if (updated) {
+            // Confirm before resolving
+            if (newStatus.equals("Resolved")) {
 
-                Toast.makeText(this,
-                        "Complaint status updated successfully",
-                        Toast.LENGTH_SHORT).show();
-
-                // Refresh complaint details and history
-                loadComplaintDetails();
-                loadStatusHistory();
-
-                // Clear remarks field
-                etStatusRemarks.setText("");
+                new AlertDialog.Builder(this)
+                        .setTitle("Resolve Complaint")
+                        .setMessage(
+                                "Are you sure this complaint has been resolved?"
+                        )
+                        .setPositiveButton(
+                                "Yes, Resolve",
+                                (dialog, which) -> {
+                                    saveComplaintStatus(newStatus, remarks);
+                                }
+                        )
+                        .setNegativeButton("Cancel", null)
+                        .show();
 
             } else {
 
-                Toast.makeText(this,
-                        "Status unchanged or update failed",
-                        Toast.LENGTH_SHORT).show();
+                saveComplaintStatus(newStatus, remarks);
             }
         });
+    }
+
+    // Save Complaint Status
+    private void saveComplaintStatus(String newStatus, String remarks) {
+
+        boolean updated = databaseHelper.updateComplaintStatus(
+                complaintId,
+                newStatus,
+                remarks
+        );
+
+        if (updated) {
+
+            Toast.makeText(this,
+                    "Complaint status updated successfully",
+                    Toast.LENGTH_SHORT).show();
+
+            // Clear remarks
+            etStatusRemarks.setText("");
+
+            // Refresh complaint details and history
+            loadComplaintDetails();
+            loadStatusHistory();
+
+        } else {
+
+            Toast.makeText(this,
+                    "Status unchanged or update failed",
+                    Toast.LENGTH_SHORT).show();
+        }
     }
 
     // Load Status History
@@ -234,6 +272,7 @@ public class ManageComplaintActivity extends AppCompatActivity {
                 String assignedTo = cursor.getString(
                         cursor.getColumnIndexOrThrow("assigned_to")
                 );
+
                 tvComplaintDetails.setText(
                         "Complaint: " + title +
                                 "\nCategory: " + category +
@@ -245,17 +284,25 @@ public class ManageComplaintActivity extends AppCompatActivity {
                                         ? "Not assigned"
                                         : assignedTo)
                 );
+
                 if (assignedTo != null) {
                     etAssignedTo.setText(assignedTo);
                 }
-                // Select the current status in the spinner
+
+                // Select current complaint status in spinner
                 int statusPosition = 0;
+
                 for (int i = 0; i < spinnerComplaintStatus.getCount(); i++) {
-                    if (spinnerComplaintStatus.getItemAtPosition(i).toString().equals(status)) {
+
+                    if (spinnerComplaintStatus
+                            .getItemAtPosition(i)
+                            .toString().equals(status)) {
+
                         statusPosition = i;
                         break;
                     }
                 }
+
                 spinnerComplaintStatus.setSelection(statusPosition);
             }
             cursor.close();
