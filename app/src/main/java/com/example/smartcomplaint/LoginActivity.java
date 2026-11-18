@@ -34,10 +34,6 @@ public class LoginActivity extends AppCompatActivity {
             btnRegister.setVisibility(android.view.View.GONE);
         }
 
-        btnLogin.setOnClickListener(v -> {
-            // Authentication will be implemented using SQLite.
-        });
-
         btnRegister.setOnClickListener(v -> {
             Intent intent = new Intent(
                     LoginActivity.this,

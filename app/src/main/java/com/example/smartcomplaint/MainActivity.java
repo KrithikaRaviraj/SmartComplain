@@ -1,5 +1,5 @@
 package com.example.smartcomplaint;
-
+import com.example.smartcomplaint.database.DatabaseHelper;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -17,7 +17,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
+        DatabaseHelper databaseHelper = new DatabaseHelper(this);
+        databaseHelper.getWritableDatabase();
         btnStudent = findViewById(R.id.btnStudent);
         btnAdmin = findViewById(R.id.btnAdmin);
 
