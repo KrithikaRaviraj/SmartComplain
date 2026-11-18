@@ -1,6 +1,7 @@
 
 package com.example.smartcomplaint.database;
-
+import android.database.Cursor;
+import java.util.Arrays;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
@@ -18,7 +19,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "SmartComplaint.db";
     private static final int DATABASE_VERSION = 1;
 
-    // Table names
     public static final String TABLE_USERS = "Users";
     public static final String TABLE_COMPLAINTS = "Complaints";
     public static final String TABLE_STATUS_HISTORY = "StatusHistory";
@@ -116,7 +116,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
         values.put("name", name);
         values.put("usn", usn);
-        values.put("email", email);
+        values.put("email", email.trim().toLowerCase(java.util.Locale.ROOT));
         values.put("password_hash", passwordHash);
         values.put("role", "Student");
 
@@ -159,6 +159,94 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    // Authenticate a user using email, password and role
+    // Returns:
+    // Positive number = successful login (user ID)
+    // -1 = account not found
+    // -2 = incorrect password
+    // -3 = role does not match
+
+    public int loginUser(String email, String password,
+                         String expectedRole) {
+
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        Cursor cursor = db.query(
+                TABLE_USERS,
+                new String[]{"user_id", "password_hash", "role"},
+                "email = ?",
+                new String[]{email.trim().toLowerCase(java.util.Locale.ROOT)},
+                null,
+                null,
+                null
+        );
+
+        try {
+            if (!cursor.moveToFirst()) {
+                return -1;
+            }
+
+            int userId = cursor.getInt(
+                    cursor.getColumnIndexOrThrow("user_id"));
+
+            String storedHash = cursor.getString(
+                    cursor.getColumnIndexOrThrow("password_hash"));
+
+            String storedRole = cursor.getString(
+                    cursor.getColumnIndexOrThrow("role"));
+
+            if (!storedRole.equals(expectedRole)) {
+                return -3;
+            }
+
+            if (!verifyPassword(password, storedHash)) {
+                return -2;
+            }
+
+            return userId;
+
+        } finally {
+            cursor.close();
+        }
+    }
+
+    // Verify entered password using the original stored salt
+    private boolean verifyPassword(String password,
+                                   String storedHash) {
+
+        try {
+            String[] parts = storedHash.split(":");
+
+            int iterations = Integer.parseInt(parts[0]);
+
+            byte[] salt = Base64.decode(
+                    parts[1], Base64.NO_WRAP);
+
+            byte[] originalHash = Base64.decode(
+                    parts[2], Base64.NO_WRAP);
+
+            KeySpec spec = new PBEKeySpec(
+                    password.toCharArray(),
+                    salt,
+                    iterations,
+                    256
+            );
+
+            SecretKeyFactory factory =
+                    SecretKeyFactory.getInstance(
+                            "PBKDF2WithHmacSHA1");
+
+            byte[] enteredHash =
+                    factory.generateSecret(spec).getEncoded();
+
+            return java.security.MessageDigest.isEqual(
+                    originalHash, enteredHash);
+
+        } catch (Exception e) {
+            return false;
         }
     }
 
