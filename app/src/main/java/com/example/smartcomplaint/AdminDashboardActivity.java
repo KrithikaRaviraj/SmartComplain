@@ -11,7 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.smartcomplaint.database.DatabaseHelper;
 
 public class AdminDashboardActivity extends AppCompatActivity {
-
+    TextView tvAcknowledged, tvAssigned;
     TextView tvTotal, tvReported, tvInProgress, tvResolved;
     Button btnViewComplaints, btnSearchComplaints, btnLogout;
 
@@ -32,7 +32,8 @@ public class AdminDashboardActivity extends AppCompatActivity {
         btnViewComplaints = findViewById(R.id.btnViewComplaints);
         btnSearchComplaints = findViewById(R.id.btnSearchComplaints);
         btnLogout = findViewById(R.id.btnLogout);
-
+        tvAcknowledged = findViewById(R.id.tvAcknowledged);
+        tvAssigned = findViewById(R.id.tvAssigned);
         loadDashboardCounts();
         btnViewComplaints.setOnClickListener(v -> {
             android.content.Intent intent = new android.content.Intent(AdminDashboardActivity.this, AdminComplaintsActivity.class);
@@ -58,5 +59,14 @@ public class AdminDashboardActivity extends AppCompatActivity {
         tvReported.setText(String.valueOf(databaseHelper.getComplaintCountByStatus("Reported")));
         tvInProgress.setText(String.valueOf(databaseHelper.getComplaintCountByStatus("In Progress")));
         tvResolved.setText(String.valueOf(databaseHelper.getComplaintCountByStatus("Resolved")));
+        tvAcknowledged.setText(
+                "Acknowledged: " +
+                        databaseHelper.getComplaintCountByStatus("Acknowledged")
+        );
+
+        tvAssigned.setText(
+                "Assigned: " +
+                        databaseHelper.getComplaintCountByStatus("Assigned")
+        );
     }
 }

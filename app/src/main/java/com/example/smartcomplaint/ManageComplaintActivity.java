@@ -17,17 +17,19 @@ import com.example.smartcomplaint.database.DatabaseHelper;
 
 public class ManageComplaintActivity extends AppCompatActivity {
 
+    TextView tvComplaintDetails;
     TextView tvStatusHistory;
-    Spinner spinnerComplaintStatus;
+
+    EditText etAssignedTo;
     EditText etStatusRemarks;
+
+    Button btnAssign;
     Button btnUpdateStatus;
+
+    Spinner spinnerComplaintStatus;
 
     DatabaseHelper databaseHelper;
     int complaintId;
-
-    TextView tvComplaintDetails;
-    EditText etAssignedTo;
-    Button btnAssign;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,13 +42,24 @@ public class ManageComplaintActivity extends AppCompatActivity {
 
         // Initialise views
         tvComplaintDetails = findViewById(R.id.tvComplaintDetails);
+        tvStatusHistory = findViewById(R.id.tvStatusHistory);
+
         etAssignedTo = findViewById(R.id.etAssignedTo);
+        etStatusRemarks = findViewById(R.id.etStatusRemarks);
+
         btnAssign = findViewById(R.id.btnAssign);
+        btnUpdateStatus = findViewById(R.id.btnUpdateStatus);
 
         spinnerComplaintStatus = findViewById(R.id.spinnerComplaintStatus);
-        etStatusRemarks = findViewById(R.id.etStatusRemarks);
-        btnUpdateStatus = findViewById(R.id.btnUpdateStatus);
-        tvStatusHistory = findViewById(R.id.tvStatusHistory);
+
+        // Validate complaint ID
+        if (complaintId == -1) {
+            Toast.makeText(this,
+                    "Invalid complaint",
+                    Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
         // Status dropdown options
         String[] statusOptions = {
@@ -68,14 +81,6 @@ public class ManageComplaintActivity extends AppCompatActivity {
         );
 
         spinnerComplaintStatus.setAdapter(statusAdapter);
-
-        // Validate complaint ID
-        if (complaintId == -1) {
-            Toast.makeText(this, "Invalid complaint",
-                    Toast.LENGTH_SHORT).show();
-            finish();
-            return;
-        }
 
         // Load complaint details and history
         loadComplaintDetails();
@@ -124,18 +129,10 @@ public class ManageComplaintActivity extends AppCompatActivity {
             String remarks = etStatusRemarks.getText()
                     .toString().trim();
 
-            // Every status update requires remarks
+            // Validate remarks
             if (remarks.isEmpty()) {
                 etStatusRemarks.setError(
                         "Please enter remarks"
-                );
-                return;
-            }
-
-            // Resolution-specific validation
-            if (newStatus.equals("Resolved") && remarks.isEmpty()) {
-                etStatusRemarks.setError(
-                        "Resolution remarks are required to resolve a complaint"
                 );
                 return;
             }
@@ -179,7 +176,6 @@ public class ManageComplaintActivity extends AppCompatActivity {
                     "Complaint status updated successfully",
                     Toast.LENGTH_SHORT).show();
 
-            // Clear remarks
             etStatusRemarks.setText("");
 
             // Refresh complaint details and history
@@ -245,67 +241,80 @@ public class ManageComplaintActivity extends AppCompatActivity {
         Cursor cursor =
                 databaseHelper.getComplaintById(complaintId);
 
-        if (cursor != null) {
-
-            if (cursor.moveToFirst()) {
-
-                String title = cursor.getString(
-                        cursor.getColumnIndexOrThrow("title")
-                );
-
-                String category = cursor.getString(
-                        cursor.getColumnIndexOrThrow("category")
-                );
-
-                String description = cursor.getString(
-                        cursor.getColumnIndexOrThrow("description")
-                );
-
-                String priority = cursor.getString(
-                        cursor.getColumnIndexOrThrow("priority")
-                );
-
-                String status = cursor.getString(
-                        cursor.getColumnIndexOrThrow("status")
-                );
-
-                String assignedTo = cursor.getString(
-                        cursor.getColumnIndexOrThrow("assigned_to")
-                );
-
-                tvComplaintDetails.setText(
-                        "Complaint: " + title +
-                                "\nCategory: " + category +
-                                "\nDescription: " + description +
-                                "\nPriority: " + priority +
-                                "\nStatus: " + status +
-                                "\nAssigned To: " +
-                                (assignedTo == null || assignedTo.isEmpty()
-                                        ? "Not assigned"
-                                        : assignedTo)
-                );
-
-                if (assignedTo != null) {
-                    etAssignedTo.setText(assignedTo);
-                }
-
-                // Select current complaint status in spinner
-                int statusPosition = 0;
-
-                for (int i = 0; i < spinnerComplaintStatus.getCount(); i++) {
-
-                    if (spinnerComplaintStatus
-                            .getItemAtPosition(i)
-                            .toString().equals(status)) {
-
-                        statusPosition = i;
-                        break;
-                    }
-                }
-
-                spinnerComplaintStatus.setSelection(statusPosition);
-            }
-            cursor.close();
+        if (cursor == null) {
+            return;
         }
+
+        if (cursor.moveToFirst()) {
+
+            String title = cursor.getString(
+                    cursor.getColumnIndexOrThrow("title")
+            );
+
+            String category = cursor.getString(
+                    cursor.getColumnIndexOrThrow("category")
+            );
+
+            String description = cursor.getString(
+                    cursor.getColumnIndexOrThrow("description")
+            );
+
+            String priority = cursor.getString(
+                    cursor.getColumnIndexOrThrow("priority")
+            );
+
+            String status = cursor.getString(
+                    cursor.getColumnIndexOrThrow("status")
+            );
+
+            String assignedTo = cursor.getString(
+                    cursor.getColumnIndexOrThrow("assigned_to")
+            );
+
+            // Display complaint details
+            tvComplaintDetails.setText(
+                    "Complaint: " + title +
+                            "\nCategory: " + category +
+                            "\nDescription: " + description +
+                            "\nPriority: " + priority +
+                            "\nStatus: " + status +
+                            "\nAssigned To: " +
+                            (assignedTo == null || assignedTo.isEmpty()
+                                    ? "Not assigned"
+                                    : assignedTo)
+            );
+
+            // Display existing assignment
+            if (assignedTo != null) {
+                etAssignedTo.setText(assignedTo);
+            } else {
+                etAssignedTo.setText("");
+            }
+
+            // Select the actual current status in the dropdown
+            int statusPosition = 0;
+
+            for (int i = 0; i < spinnerComplaintStatus.getCount(); i++) {
+
+                if (spinnerComplaintStatus
+                        .getItemAtPosition(i)
+                        .toString().equals(status)) {
+
+                    statusPosition = i;
+                    break;
+                }
+            }
+
+            spinnerComplaintStatus.setSelection(statusPosition);
+
+            // Prevent changes to resolved complaints
+            boolean isResolved = "Resolved".equals(status);
+
+            spinnerComplaintStatus.setEnabled(!isResolved);
+            btnUpdateStatus.setEnabled(!isResolved);
+            btnAssign.setEnabled(!isResolved);
+        }
+
+        cursor.close();
     }
 }
