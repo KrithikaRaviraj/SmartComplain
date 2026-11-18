@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Smart Student Complaint System</string>
+    <string name="welcome_student">Welcome back,</string>
+    <string name="report_complaint">Report Complaint</string>
+    <string name="my_complaints">My Complaints</string>
+    <string name="total_complaints">Total</string>
+    <string name="pending_complaints">Pending</string>
+    <string name="in_progress_complaints">In Progress</string>
+    <string name="resolved_complaints">Resolved</string>
+
+    <!-- Categories -->
+    <string-array name="complaint_categories">
+        <item>Select Category</item>
+        <item>Electrical</item>
+        <item>Plumbing</item>
+        <item>Infrastructure</item>
+        <item>Classroom &amp; Lab</item>
+        <item>Hostel</item>
+        <item>Mess &amp; Canteen</item>
+        <item>Cleanliness</item>
+        <item>Other</item>
+    </string-array>
+
+    <!-- Priorities -->
+    <string-array name="complaint_priorities">
+        <item>Low</item>
+        <item>Medium</item>
+        <item>High</item>
+    </string-array>
+</resources>
