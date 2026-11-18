@@ -1,6 +1,7 @@
 
 package com.example.smartcomplaint;
 
+import android.content.Intent;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
@@ -99,6 +100,19 @@ public class AdminComplaintsActivity extends AppCompatActivity {
         };
         lvComplaints.setAdapter(adapter);
         lvComplaints.setEmptyView(tvEmpty);
+
+        lvComplaints.setOnItemClickListener((parent, view, position, id) -> {
+            int complaintId = complaintIds.get(position);
+
+            Intent intent = new Intent(
+                    AdminComplaintsActivity.this,
+                    ManageComplaintActivity.class
+            );
+
+            intent.putExtra("COMPLAINT_ID", complaintId);
+            startActivity(intent);
+        });
+
         etSearchComplaints.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}

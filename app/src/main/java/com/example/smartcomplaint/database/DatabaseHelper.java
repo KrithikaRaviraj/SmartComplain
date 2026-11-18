@@ -300,4 +300,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         query += "ORDER BY c.complaint_id DESC";
         return db.rawQuery(query, args.toArray(new String[0]));
     }
+
+    public android.database.Cursor getComplaintById(int complaintId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.rawQuery("SELECT * FROM Complaints WHERE complaint_id = ?", new String[]{String.valueOf(complaintId)}
+        );
+    }
+
+    public boolean assignComplaint(int complaintId, String assignedTo) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        android.content.ContentValues values = new android.content.ContentValues();
+        values.put("assigned_to", assignedTo);
+        int rows = db.update(TABLE_COMPLAINTS, values, "complaint_id = ?", new String[]{String.valueOf(complaintId)});
+        return rows > 0;
+    }
 }

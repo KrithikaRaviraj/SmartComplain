@@ -1,0 +1,53 @@
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Manage Complaint"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="20dp" />
+
+        <TextView
+            android:id="@+id/tvComplaintDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Complaint details"
+            android:textSize="16sp"
+            android:padding="12dp"
+            android:background="#EEEEEE" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Assign To"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:layout_marginTop="24dp" />
+
+        <EditText
+            android:id="@+id/etAssignedTo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter staff name or department"
+            android:inputType="textCapWords" />
+
+        <Button
+            android:id="@+id/btnAssign"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Assign Complaint"
+            android:layout_marginTop="16dp" />
+
+    </LinearLayout>
+
+</ScrollView>

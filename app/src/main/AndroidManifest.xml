@@ -23,6 +23,7 @@
         <activity
             android:name=".AdminComplaintsActivity"
             android:exported="false" />
+        <activity android:name=".ManageComplaintActivity" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
