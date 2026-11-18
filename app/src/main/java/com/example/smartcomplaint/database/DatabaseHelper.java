@@ -319,7 +319,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         String query =
                 "SELECT c.complaint_id, c.title, c.category, " +
-                        "c.priority, c.status, c.created_at, " +
+                        "c.priority, c.status, c.created_at, c.assigned_to, " +
                         "u.name AS student_name, u.usn AS student_usn " +
                         "FROM Complaints c " +
                         "LEFT JOIN Users u ON c.user_id = u.user_id " +

@@ -299,7 +299,6 @@ public class ManageComplaintActivity extends AppCompatActivity {
                 if (spinnerComplaintStatus
                         .getItemAtPosition(i)
                         .toString().equals(status)) {
-
                     statusPosition = i;
                     break;
                 }
@@ -309,12 +308,10 @@ public class ManageComplaintActivity extends AppCompatActivity {
 
             // Prevent changes to resolved complaints
             boolean isResolved = "Resolved".equals(status);
-
             spinnerComplaintStatus.setEnabled(!isResolved);
             btnUpdateStatus.setEnabled(!isResolved);
             btnAssign.setEnabled(!isResolved);
         }
-
         cursor.close();
     }
 }
