@@ -34,8 +34,14 @@ public class LoginActivity extends AppCompatActivity {
         btnRegister = findViewById(R.id.btnRegister);
 
         databaseHelper = new DatabaseHelper(this);
+        if (selectedRole == null) {
+            selectedRole = "Student";
+        }
         String role = getIntent().getStringExtra("USER_ROLE");
         selectedRole = (role == null) ? "Student" : role;
+        if (selectedRole.equals("Admin")) {
+            databaseHelper.ensureDefaultAdmin();
+        }
         tvLoginTitle.setText(selectedRole + " Login");
 
         // Only students can register

@@ -161,14 +161,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             return null;
         }
     }
-
-    // Authenticate a user using email, password and role
-    // Returns:
-    // Positive number = successful login (user ID)
-    // -1 = account not found
-    // -2 = incorrect password
-    // -3 = role does not match
-
     public int loginUser(String email, String password,
                          String expectedRole) {
 
@@ -188,46 +180,29 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             if (!cursor.moveToFirst()) {
                 return -1;
             }
-
-            int userId = cursor.getInt(
-                    cursor.getColumnIndexOrThrow("user_id"));
-
-            String storedHash = cursor.getString(
-                    cursor.getColumnIndexOrThrow("password_hash"));
-
-            String storedRole = cursor.getString(
-                    cursor.getColumnIndexOrThrow("role"));
-
+            int userId = cursor.getInt(cursor.getColumnIndexOrThrow("user_id"));
+            String storedHash = cursor.getString(cursor.getColumnIndexOrThrow("password_hash"));
+            String storedRole = cursor.getString(cursor.getColumnIndexOrThrow("role"));
             if (!storedRole.equals(expectedRole)) {
                 return -3;
             }
-
             if (!verifyPassword(password, storedHash)) {
                 return -2;
             }
-
             return userId;
-
         } finally {
             cursor.close();
         }
     }
 
     // Verify entered password using the original stored salt
-    private boolean verifyPassword(String password,
-                                   String storedHash) {
-
+    private boolean verifyPassword(String password, String storedHash) {
         try {
             String[] parts = storedHash.split(":");
 
             int iterations = Integer.parseInt(parts[0]);
-
-            byte[] salt = Base64.decode(
-                    parts[1], Base64.NO_WRAP);
-
-            byte[] originalHash = Base64.decode(
-                    parts[2], Base64.NO_WRAP);
-
+            byte[] salt = Base64.decode(parts[1], Base64.NO_WRAP);
+            byte[] originalHash = Base64.decode(parts[2], Base64.NO_WRAP);
             KeySpec spec = new PBEKeySpec(
                     password.toCharArray(),
                     salt,
@@ -235,19 +210,42 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     256
             );
 
-            SecretKeyFactory factory =
-                    SecretKeyFactory.getInstance(
-                            "PBKDF2WithHmacSHA1");
+            SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
+            byte[] enteredHash = factory.generateSecret(spec).getEncoded();
 
-            byte[] enteredHash =
-                    factory.generateSecret(spec).getEncoded();
-
-            return java.security.MessageDigest.isEqual(
-                    originalHash, enteredHash);
-
+            return java.security.MessageDigest.isEqual(originalHash, enteredHash);
         } catch (Exception e) {
             return false;
         }
     }
 
+    // Create a default admin account if one does not exist
+    public void ensureDefaultAdmin() {
+        SQLiteDatabase db = this.getWritableDatabase();
+        String adminEmail = "admin@smartcomplaint.com";
+        Cursor cursor = db.query(
+                TABLE_USERS,
+                new String[]{"user_id"},
+                "email = ?",
+                new String[]{adminEmail},
+                null,
+                null,
+                null
+        );
+
+        boolean adminExists = cursor.moveToFirst();
+        cursor.close();
+
+        if (!adminExists) {
+            ContentValues values = new ContentValues();
+
+            values.put("name", "System Administrator");
+            values.put("usn", (String) null);
+            values.put("email", adminEmail);
+            values.put("password_hash", hashPassword("Admin@123"));
+            values.put("role", "Admin");
+
+            db.insert(TABLE_USERS, null, values);
+        }
+    }
 }
