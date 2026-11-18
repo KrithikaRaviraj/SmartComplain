@@ -248,4 +248,40 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             db.insert(TABLE_USERS, null, values);
         }
     }
+
+    // Get the total number of complaints
+    public int getTotalComplaints() {
+
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        Cursor cursor = db.rawQuery(
+                "SELECT COUNT(*) FROM " + TABLE_COMPLAINTS,
+                null
+        );
+
+        int count = 0;
+
+        if (cursor.moveToFirst()) {
+            count = cursor.getInt(0);
+        }
+
+        cursor.close();
+        return count;
+    }
+    public int getComplaintCountByStatus(String status) {
+
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        Cursor cursor = db.rawQuery(
+                "SELECT COUNT(*) FROM " + TABLE_COMPLAINTS + " WHERE status = ?",
+                new String[]{status}
+        );
+
+        int count = 0;
+        if (cursor.moveToFirst()) {
+            count = cursor.getInt(0);
+        }
+        cursor.close();
+        return count;
+    }
 }

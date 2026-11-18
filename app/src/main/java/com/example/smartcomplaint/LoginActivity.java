@@ -83,15 +83,27 @@ public class LoginActivity extends AppCompatActivity {
                 email, password, selectedRole
         );
 
+
         if (result > 0) {
 
             Toast.makeText(this,
                     "Login successful! Welcome.",
-                    Toast.LENGTH_LONG).show();
+                    Toast.LENGTH_SHORT).show();
 
-            // Dashboard navigation will be added next.
+            if (selectedRole.equals("Admin")) {
 
-        } else if (result == -1 || result == -3) {
+                Intent intent = new Intent(
+                        LoginActivity.this,
+                        AdminDashboardActivity.class
+                );
+                startActivity(intent);
+                finish();
+            } else {
+                // Student dashboard will be handled by Akshatha.
+                Toast.makeText(this, "Student login successful!", Toast.LENGTH_SHORT).show();
+            }
+        }
+     else if (result == -1 || result == -3) {
 
             if (selectedRole.equals("Student")) {
                 showRegistrationPrompt();
