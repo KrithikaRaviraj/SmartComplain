@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.content.ContentValues;
 import android.database.sqlite.SQLiteConstraintException;
-
+import java.util.ArrayList;
 import java.security.SecureRandom;
 import java.security.spec.KeySpec;
 import javax.crypto.SecretKeyFactory;
@@ -272,7 +272,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     // Retrieve all complaints submitted by students
-    public Cursor getAllComplaints() {
+    public Cursor getFilteredComplaints(String searchText, String status, String priority) {
         SQLiteDatabase db = this.getReadableDatabase();
         String query =
                 "SELECT c.complaint_id, c.title, c.category, " +
@@ -280,8 +280,24 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         "u.name AS student_name, u.usn AS student_usn " +
                         "FROM Complaints c " +
                         "LEFT JOIN Users u ON c.user_id = u.user_id " +
-                        "ORDER BY c.complaint_id DESC";
+                        "WHERE (c.title LIKE ? OR u.name LIKE ? " +
+                        "OR u.usn LIKE ? OR c.category LIKE ?) ";
 
-        return db.rawQuery(query, null);
+        ArrayList<String> args = new ArrayList<>();
+        String search = "%" + searchText + "%";
+        args.add(search);
+        args.add(search);
+        args.add(search);
+        args.add(search);
+        if (!status.equals("All")) {
+            query += "AND c.status = ? ";
+            args.add(status);
+        }
+        if (!priority.equals("All")) {
+            query += "AND c.priority = ? ";
+            args.add(priority);
+        }
+        query += "ORDER BY c.complaint_id DESC";
+        return db.rawQuery(query, args.toArray(new String[0]));
     }
 }
