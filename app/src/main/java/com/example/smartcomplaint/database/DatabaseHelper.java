@@ -392,4 +392,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             db.endTransaction();
         }
     }
+
+    public android.database.Cursor getStatusHistory(int complaintId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.rawQuery(
+                "SELECT old_status, new_status, remarks, updated_at " +
+                        "FROM StatusHistory " +
+                        "WHERE complaint_id = ? " +
+                        "ORDER BY history_id DESC",
+                new String[]{String.valueOf(complaintId)}
+        );
+    }
 }

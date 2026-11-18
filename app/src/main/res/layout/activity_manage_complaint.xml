@@ -81,6 +81,25 @@
             android:layout_marginTop="12dp" />
 
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Complaint Status History"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginTop="28dp"
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:id="@+id/tvStatusHistory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="No status updates yet."
+            android:textSize="15sp"
+            android:padding="12dp"
+            android:background="#EEEEEE" />
+
+
     </LinearLayout>
 
 </ScrollView>
