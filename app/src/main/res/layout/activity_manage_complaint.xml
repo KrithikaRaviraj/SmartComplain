@@ -48,6 +48,39 @@
             android:text="Assign Complaint"
             android:layout_marginTop="16dp" />
 
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Update Complaint Status"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginTop="28dp" />
+
+        <Spinner
+            android:id="@+id/spinnerComplaintStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <EditText
+            android:id="@+id/etStatusRemarks"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter remarks about this status update"
+            android:gravity="top"
+            android:minLines="3"
+            android:inputType="textCapSentences|textMultiLine"
+            android:layout_marginTop="12dp" />
+
+        <Button
+            android:id="@+id/btnUpdateStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Update Status"
+            android:layout_marginTop="12dp" />
+
+
     </LinearLayout>
 
 </ScrollView>

@@ -314,4 +314,82 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         int rows = db.update(TABLE_COMPLAINTS, values, "complaint_id = ?", new String[]{String.valueOf(complaintId)});
         return rows > 0;
     }
+
+    public boolean updateComplaintStatus(
+            int complaintId,
+            String newStatus,
+            String remarks) {
+
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        android.database.Cursor cursor = null;
+
+        try {
+            db.beginTransaction();
+
+            // Get the current status
+            cursor = db.rawQuery(
+                    "SELECT status FROM Complaints WHERE complaint_id = ?",
+                    new String[]{String.valueOf(complaintId)}
+            );
+
+            if (!cursor.moveToFirst()) {
+                cursor.close();
+                cursor = null;
+                return false;
+            }
+
+            String oldStatus = cursor.getString(0);
+            cursor.close();
+            cursor = null;
+
+            // Do not record an update if the status has not changed
+            if (oldStatus.equals(newStatus)) {
+                return false;
+            }
+
+            // Get current date and time
+            String updatedAt = new java.text.SimpleDateFormat(
+                    "yyyy-MM-dd HH:mm:ss",
+                    java.util.Locale.getDefault()
+            ).format(new java.util.Date());
+
+            // Update complaint status
+            android.content.ContentValues complaintValues =
+                    new android.content.ContentValues();
+
+            complaintValues.put("status", newStatus);
+
+            int rowsUpdated = db.update(TABLE_COMPLAINTS, complaintValues, "complaint_id = ?", new String[]{String.valueOf(complaintId)});
+            if (rowsUpdated == 0) {
+                return false;
+            }
+            // Insert status history record
+            android.content.ContentValues historyValues = new android.content.ContentValues();
+            historyValues.put("complaint_id", complaintId);
+            historyValues.put("old_status", oldStatus);
+            historyValues.put("new_status", newStatus);
+            historyValues.put("remarks", remarks);
+            historyValues.put("updated_at", updatedAt);
+
+            long historyId = db.insert(
+                    TABLE_STATUS_HISTORY,
+                    null,
+                    historyValues
+            );
+            if (historyId == -1) {
+                return false;
+            }
+            db.setTransactionSuccessful();
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+            db.endTransaction();
+        }
+    }
 }

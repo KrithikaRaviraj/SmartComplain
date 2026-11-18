@@ -4,15 +4,18 @@ package com.example.smartcomplaint;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
-
+import android.widget.ArrayAdapter;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.smartcomplaint.database.DatabaseHelper;
 
 public class ManageComplaintActivity extends AppCompatActivity {
-
+    Spinner spinnerComplaintStatus;
+    EditText etStatusRemarks;
+    Button btnUpdateStatus;
     DatabaseHelper databaseHelper;
     int complaintId;
 
@@ -32,6 +35,29 @@ public class ManageComplaintActivity extends AppCompatActivity {
         tvComplaintDetails = findViewById(R.id.tvComplaintDetails);
         etAssignedTo = findViewById(R.id.etAssignedTo);
         btnAssign = findViewById(R.id.btnAssign);
+        spinnerComplaintStatus = findViewById(R.id.spinnerComplaintStatus);
+        etStatusRemarks = findViewById(R.id.etStatusRemarks);
+        btnUpdateStatus = findViewById(R.id.btnUpdateStatus);
+
+        String[] statusOptions = {
+                "Reported",
+                "Acknowledged",
+                "Assigned",
+                "In Progress",
+                "Resolved"
+        };
+
+        ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                statusOptions
+        );
+
+        statusAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        spinnerComplaintStatus.setAdapter(statusAdapter);
 
         if (complaintId == -1) {
             Toast.makeText(this, "Invalid complaint",
@@ -60,6 +86,21 @@ public class ManageComplaintActivity extends AppCompatActivity {
             } else {
                 Toast.makeText(this, "Assignment failed",
                         Toast.LENGTH_SHORT).show();
+            }
+        });
+        btnUpdateStatus.setOnClickListener(v -> {
+            String newStatus = spinnerComplaintStatus.getSelectedItem().toString();
+            String remarks = etStatusRemarks.getText().toString().trim();
+            if (remarks.isEmpty()) {
+                etStatusRemarks.setError("Please enter remarks");
+                return;
+            }
+            boolean updated = databaseHelper.updateComplaintStatus(complaintId, newStatus, remarks);
+            if (updated) {
+                Toast.makeText(this, "Complaint status updated successfully", Toast.LENGTH_SHORT).show();
+                finish();
+            } else {
+                Toast.makeText(this, "Status unchanged or update failed", Toast.LENGTH_SHORT).show();
             }
         });
     }
