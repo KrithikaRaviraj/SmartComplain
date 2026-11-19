@@ -576,4 +576,24 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
         return complaintId;
     }
+    public Cursor getStudentComplaints(int userId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.query(
+                "Complaints",
+                new String[]{
+                        "complaint_id",
+                        "title",
+                        "category",
+                        "description",
+                        "priority",
+                        "status",
+                        "created_at"
+                },
+                "user_id = ?",
+                new String[]{String.valueOf(userId)},
+                null,
+                null,
+                "created_at DESC"
+        );
+    }
 }
