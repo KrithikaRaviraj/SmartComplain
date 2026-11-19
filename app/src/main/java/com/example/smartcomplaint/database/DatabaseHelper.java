@@ -14,6 +14,10 @@ import java.security.spec.KeySpec;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import android.util.Base64;
+import android.database.SQLException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
@@ -499,35 +503,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     null,
                     historyValues
             );
-
             if (historyId == -1) {
                 return false;
             }
-
             db.setTransactionSuccessful();
-
             return true;
-
         } catch (Exception e) {
-
             e.printStackTrace();
             return false;
-
         } finally {
-
             if (cursor != null) {
                 cursor.close();
             }
-
             db.endTransaction();
         }
     }
 
     // Get status history of a complaint
     public Cursor getStatusHistory(int complaintId) {
-
         SQLiteDatabase db = this.getReadableDatabase();
-
         return db.rawQuery(
                 "SELECT old_status, new_status, remarks, updated_at " +
                         "FROM StatusHistory " +
@@ -535,5 +529,51 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         "ORDER BY history_id DESC",
                 new String[]{String.valueOf(complaintId)}
         );
+    }
+
+    public long submitComplaint(
+            int userId,
+            String title,
+            String category,
+            String description,
+            String priority) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        String currentTime = new SimpleDateFormat(
+                "yyyy-MM-dd HH:mm:ss",
+                Locale.getDefault()
+        ).format(new Date());
+        long complaintId = -1;
+        db.beginTransaction();
+        try {
+            ContentValues complaintValues = new ContentValues();
+            complaintValues.put("user_id", userId);
+            complaintValues.put("title", title);
+            complaintValues.put("category", category);
+            complaintValues.put("description", description);
+            complaintValues.put("priority", priority);
+            complaintValues.put("status", "Reported");
+            complaintValues.put("created_at", currentTime);
+            complaintId = db.insertOrThrow(
+                    "Complaints",
+                    null,
+                    complaintValues
+            );
+
+            ContentValues historyValues = new ContentValues();
+            historyValues.put("complaint_id", complaintId);
+            historyValues.putNull("old_status");
+            historyValues.put("new_status", "Reported");
+            historyValues.put("remarks", "Complaint submitted");
+            historyValues.put("updated_at", currentTime);
+            db.insertOrThrow("StatusHistory", null, historyValues
+            );
+            db.setTransactionSuccessful();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            complaintId = -1;
+        } finally {
+            db.endTransaction();
+        }
+        return complaintId;
     }
 }

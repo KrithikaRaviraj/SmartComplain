@@ -1,6 +1,7 @@
 
 package com.example.smartcomplaint;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
@@ -40,14 +41,12 @@ public class StudentDashboardActivity extends AppCompatActivity {
         if (studentName == null || studentName.trim().isEmpty()) {
             studentName = "Student";
         }
-
         tvWelcome.setText("Welcome, " + studentName + "!");
-
-        btnSubmitComplaint.setOnClickListener(v ->
-                Toast.makeText(this,
-                        "Complaint submission will be added next.",
-                        Toast.LENGTH_SHORT).show());
-
+        btnSubmitComplaint.setOnClickListener(v -> {
+            Intent intent = new Intent(StudentDashboardActivity.this, SubmitComplaintActivity.class);
+            intent.putExtra("USER_ID", userId);
+            startActivity(intent);
+        });
         btnMyComplaints.setOnClickListener(v ->
                 Toast.makeText(this,
                         "My Complaints will be added next.",

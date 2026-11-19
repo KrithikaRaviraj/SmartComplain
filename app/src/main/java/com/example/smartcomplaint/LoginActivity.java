@@ -48,18 +48,12 @@ public class LoginActivity extends AppCompatActivity {
         if (selectedRole.equals("Admin")) {
             btnRegister.setVisibility(android.view.View.GONE);
         }
-
         btnLogin.setOnClickListener(v -> performLogin());
-
         btnRegister.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    LoginActivity.this,
-                    RegisterActivity.class
-            );
+            Intent intent = new Intent(LoginActivity.this, RegisterActivity.class);
             startActivity(intent);
         });
     }
-
     private void performLogin() {
 
         String email = etEmail.getText().toString().trim();
@@ -71,7 +65,6 @@ public class LoginActivity extends AppCompatActivity {
                     Toast.LENGTH_SHORT).show();
             return;
         }
-
         if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             etEmail.setError("Enter a valid email");
             return;
@@ -80,12 +73,8 @@ public class LoginActivity extends AppCompatActivity {
                 email, password, selectedRole
         );
         if (result > 0) {
-            Toast.makeText(this,
-                    "Login successful! Welcome.",
-                    Toast.LENGTH_SHORT).show();
-
+            Toast.makeText(this, "Login successful! Welcome.", Toast.LENGTH_SHORT).show();
             if (selectedRole.equals("Admin")) {
-
                 Intent intent = new Intent(
                         LoginActivity.this,
                         AdminDashboardActivity.class
@@ -111,8 +100,7 @@ public class LoginActivity extends AppCompatActivity {
                                 null
                         );
                 if (cursor.moveToFirst()) {
-                    String studentName = cursor.getString(cursor.getColumnIndexOrThrow("name")
-                    );
+                    String studentName = cursor.getString(cursor.getColumnIndexOrThrow("name"));
                     intent.putExtra("USER_NAME", studentName);
                 }
                 cursor.close();
@@ -135,7 +123,6 @@ public class LoginActivity extends AppCompatActivity {
                     Toast.LENGTH_LONG).show();
         }
     }
-
     private void showRegistrationPrompt() {
 
         new AlertDialog.Builder(this)
