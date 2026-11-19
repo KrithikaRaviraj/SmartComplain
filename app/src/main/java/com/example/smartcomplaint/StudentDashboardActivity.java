@@ -47,11 +47,11 @@ public class StudentDashboardActivity extends AppCompatActivity {
             intent.putExtra("USER_ID", userId);
             startActivity(intent);
         });
-        btnMyComplaints.setOnClickListener(v ->
-                Toast.makeText(this,
-                        "My Complaints will be added next.",
-                        Toast.LENGTH_SHORT).show());
-
+        btnMyComplaints.setOnClickListener(v -> {
+            Intent intent = new Intent(StudentDashboardActivity.this, MyComplaintsActivity.class);
+            intent.putExtra("USER_ID", userId);
+            startActivity(intent);
+        });
         btnLogout.setOnClickListener(v -> finish());
     }
 }
