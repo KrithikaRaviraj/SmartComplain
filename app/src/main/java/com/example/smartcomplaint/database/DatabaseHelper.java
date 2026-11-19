@@ -19,7 +19,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "SmartComplaint.db";
     private static final int DATABASE_VERSION = 1;
-
     public static final String TABLE_USERS = "Users";
     public static final String TABLE_COMPLAINTS = "Complaints";
     public static final String TABLE_STATUS_HISTORY = "StatusHistory";
@@ -47,7 +46,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         "password_hash TEXT NOT NULL, " +
                         "role TEXT NOT NULL CHECK(role IN ('Student', 'Admin'))" +
                         ")";
-
         db.execSQL(createUsersTable);
 
         // 2. Complaints table
@@ -67,7 +65,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         "created_at TEXT NOT NULL, " +
                         "FOREIGN KEY(user_id) REFERENCES Users(user_id)" +
                         ")";
-
         db.execSQL(createComplaintsTable);
 
         // 3. Status History table
@@ -86,41 +83,27 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(createStatusHistoryTable);
 
         // Indexes for faster searching
-        db.execSQL(
-                "CREATE INDEX idx_complaints_user " +
-                        "ON Complaints(user_id)"
-        );
-
-        db.execSQL(
-                "CREATE INDEX idx_complaints_status " +
-                        "ON Complaints(status)"
+        db.execSQL("CREATE INDEX idx_complaints_user " + "ON Complaints(user_id)");
+        db.execSQL("CREATE INDEX idx_complaints_status " + "ON Complaints(status)"
         );
     }
-
     @Override
-    public void onUpgrade(SQLiteDatabase db,
-                          int oldVersion, int newVersion) {
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
     }
 
     // Register a new student
-    public long registerStudent(String name, String usn,
-                                String email, String password) {
-
+    public long registerStudent(String name, String usn, String email, String password) {
         SQLiteDatabase db = this.getWritableDatabase();
-
         String passwordHash = hashPassword(password);
-
         if (passwordHash == null) {
             return -2; // Password hashing failed
         }
-
         ContentValues values = new ContentValues();
         values.put("name", name);
         values.put("usn", usn);
         values.put("email", email.trim().toLowerCase(java.util.Locale.ROOT));
         values.put("password_hash", passwordHash);
         values.put("role", "Student");
-
         try {
             return db.insertOrThrow(TABLE_USERS, null, values);
         } catch (SQLiteConstraintException e) {
@@ -130,44 +113,29 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Generate a salted password hash
     private String hashPassword(String password) {
-
         try {
             byte[] salt = new byte[16];
             SecureRandom random = new SecureRandom();
             random.nextBytes(salt);
-
             int iterations = 120000;
-
             KeySpec spec = new PBEKeySpec(
                     password.toCharArray(),
                     salt,
                     iterations,
                     256
             );
-
-            SecretKeyFactory factory =
-                    SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
-
+            SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
             byte[] hash = factory.generateSecret(spec).getEncoded();
-
-            String encodedSalt =
-                    Base64.encodeToString(salt, Base64.NO_WRAP);
-
-            String encodedHash =
-                    Base64.encodeToString(hash, Base64.NO_WRAP);
-
+            String encodedSalt = Base64.encodeToString(salt, Base64.NO_WRAP);
+            String encodedHash = Base64.encodeToString(hash, Base64.NO_WRAP);
             return iterations + ":" + encodedSalt + ":" + encodedHash;
-
         } catch (Exception e) {
             return null;
         }
     }
 
-    public int loginUser(String email, String password,
-                         String expectedRole) {
-
+    public int loginUser(String email, String password, String expectedRole) {
         SQLiteDatabase db = this.getReadableDatabase();
-
         Cursor cursor = db.query(
                 TABLE_USERS,
                 new String[]{"user_id", "password_hash", "role"},
@@ -182,7 +150,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             if (!cursor.moveToFirst()) {
                 return -1;
             }
-
             int userId = cursor.getInt(cursor.getColumnIndexOrThrow("user_id"));
             String storedHash = cursor.getString(cursor.getColumnIndexOrThrow("password_hash"));
             String storedRole = cursor.getString(cursor.getColumnIndexOrThrow("role"));
@@ -190,13 +157,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             if (!storedRole.equals(expectedRole)) {
                 return -3;
             }
-
             if (!verifyPassword(password, storedHash)) {
                 return -2;
             }
-
             return userId;
-
         } finally {
             cursor.close();
         }
@@ -204,14 +168,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Verify entered password using the original stored salt
     private boolean verifyPassword(String password, String storedHash) {
-
         try {
             String[] parts = storedHash.split(":");
             int iterations = Integer.parseInt(parts[0]);
-
             byte[] salt = Base64.decode(parts[1], Base64.NO_WRAP);
             byte[] originalHash = Base64.decode(parts[2], Base64.NO_WRAP);
-
             KeySpec spec = new PBEKeySpec(
                     password.toCharArray(),
                     salt,
@@ -219,15 +180,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     256
             );
 
-            SecretKeyFactory factory =
-                    SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
-
+            SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1");
             byte[] enteredHash = factory.generateSecret(spec).getEncoded();
-
-            return java.security.MessageDigest.isEqual(
-                    originalHash, enteredHash
-            );
-
+            return java.security.MessageDigest.isEqual(originalHash, enteredHash);
         } catch (Exception e) {
             return false;
         }
@@ -235,11 +190,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Create a default admin account if one does not exist
     public void ensureDefaultAdmin() {
-
         SQLiteDatabase db = this.getWritableDatabase();
-
         String adminEmail = "admin@smartcomplaint.com";
-
         Cursor cursor = db.query(
                 TABLE_USERS,
                 new String[]{"user_id"},
@@ -249,7 +201,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 null,
                 null
         );
-
         boolean adminExists = cursor.moveToFirst();
         cursor.close();
 
@@ -262,16 +213,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             values.put("email", adminEmail);
             values.put("password_hash", hashPassword("Admin@123"));
             values.put("role", "Admin");
-
             db.insert(TABLE_USERS, null, values);
         }
     }
 
     // Get the total number of complaints
     public int getTotalComplaints() {
-
         SQLiteDatabase db = this.getReadableDatabase();
-
         Cursor cursor = db.rawQuery(
                 "SELECT COUNT(*) FROM " + TABLE_COMPLAINTS,
                 null
@@ -435,54 +383,37 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 historyValues.put("new_status", "Assigned");
                 historyValues.put("remarks", "Complaint assigned to " + assignedTo);
                 historyValues.put("updated_at", updatedAt);
-
-                long historyId = db.insert(
-                        TABLE_STATUS_HISTORY,
-                        null,
-                        historyValues
-                );
-
+                long historyId = db.insert(TABLE_STATUS_HISTORY, null, historyValues);
                 if (historyId == -1) {
                     return false;
                 }
             }
-
             db.setTransactionSuccessful();
             return true;
-
         } catch (Exception e) {
             e.printStackTrace();
             return false;
-
         } finally {
             db.endTransaction();
         }
     }
     // Get the order of each complaint status
     private int getStatusOrder(String status) {
-
         switch (status) {
-
             case "Reported":
                 return 1;
-
             case "Acknowledged":
                 return 2;
-
             case "Assigned":
                 return 3;
-
             case "In Progress":
                 return 4;
-
             case "Resolved":
                 return 5;
-
             default:
                 return -1;
         }
     }
-
     // Update complaint status with transition validation
     public boolean updateComplaintStatus(
             int complaintId,
