@@ -191,8 +191,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             return false;
         }
     }
-
-    // Create a default admin account if one does not exist
     public void ensureDefaultAdmin() {
         SQLiteDatabase db = this.getWritableDatabase();
         String adminEmail = "admin@smartcomplaint.com";
@@ -207,11 +205,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         );
         boolean adminExists = cursor.moveToFirst();
         cursor.close();
-
         if (!adminExists) {
-
             ContentValues values = new ContentValues();
-
             values.put("name", "System Administrator");
             values.put("usn", (String) null);
             values.put("email", adminEmail);
@@ -220,8 +215,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             db.insert(TABLE_USERS, null, values);
         }
     }
-
-    // Get the total number of complaints
     public int getTotalComplaints() {
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.rawQuery(
