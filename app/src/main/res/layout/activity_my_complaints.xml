@@ -33,4 +33,9 @@
         android:divider="#CBD5E1"
         android:dividerHeight="1dp" />
 
+    <Spinner
+        android:id="@+id/spinnerStatusFilter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp" />
 </LinearLayout>
