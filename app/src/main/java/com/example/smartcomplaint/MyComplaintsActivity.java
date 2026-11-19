@@ -6,7 +6,7 @@ import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
-
+import android.content.Intent;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.smartcomplaint.database.DatabaseHelper;
@@ -20,6 +20,7 @@ public class MyComplaintsActivity extends AppCompatActivity {
     DatabaseHelper databaseHelper;
 
     int userId;
+    ArrayList<Integer> complaintIds = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,8 +42,8 @@ public class MyComplaintsActivity extends AppCompatActivity {
     }
 
     private void loadComplaints() {
-
         ArrayList<String> complaints = new ArrayList<>();
+        complaintIds.clear();
 
         Cursor cursor = databaseHelper.getStudentComplaints(userId);
 
@@ -52,7 +53,10 @@ public class MyComplaintsActivity extends AppCompatActivity {
                 do {
                     String title = cursor.getString(
                             cursor.getColumnIndexOrThrow("title"));
+                    int complaintId = cursor.getInt(
+                            cursor.getColumnIndexOrThrow("complaint_id"));
 
+                    complaintIds.add(complaintId);
                     String category = cursor.getString(
                             cursor.getColumnIndexOrThrow("category"));
 
@@ -90,6 +94,17 @@ public class MyComplaintsActivity extends AppCompatActivity {
 
             ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, complaints);
             listViewComplaints.setAdapter(adapter);
+            listViewComplaints.setOnItemClickListener((parent, view, position, id) -> {
+
+                int selectedComplaintId = complaintIds.get(position);
+                Intent intent = new Intent(
+                        MyComplaintsActivity.this,
+                        ComplaintDetailsActivity.class
+                );
+                intent.putExtra("USER_ID", userId);
+                intent.putExtra("COMPLAINT_ID", selectedComplaintId);
+                startActivity(intent);
+            });
         }
     }
     @Override
