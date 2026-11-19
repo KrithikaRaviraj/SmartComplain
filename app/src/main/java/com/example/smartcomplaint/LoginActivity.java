@@ -72,20 +72,14 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        if (!android.util.Patterns.EMAIL_ADDRESS
-                .matcher(email).matches()) {
-
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             etEmail.setError("Enter a valid email");
             return;
         }
-
         int result = databaseHelper.loginUser(
                 email, password, selectedRole
         );
-
-
         if (result > 0) {
-
             Toast.makeText(this,
                     "Login successful! Welcome.",
                     Toast.LENGTH_SHORT).show();
@@ -99,10 +93,32 @@ public class LoginActivity extends AppCompatActivity {
                 startActivity(intent);
                 finish();
             } else {
-                // Student dashboard will be handled by Akshatha.
-                Toast.makeText(this, "Student login successful!", Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(
+                        LoginActivity.this,
+                        StudentDashboardActivity.class
+                );
+
+                intent.putExtra("USER_ID", result);
+                // Retrieve the student's name from the database
+                android.database.Cursor cursor =
+                        databaseHelper.getReadableDatabase().query(
+                                "Users",
+                                new String[]{"name"},
+                                "user_id = ?",
+                                new String[]{String.valueOf(result)},
+                                null,
+                                null,
+                                null
+                        );
+                if (cursor.moveToFirst()) {
+                    String studentName = cursor.getString(cursor.getColumnIndexOrThrow("name")
+                    );
+                    intent.putExtra("USER_NAME", studentName);
+                }
+                cursor.close();
+                startActivity(intent);
+                finish();
             }
-        }
      else if (result == -1 || result == -3) {
 
             if (selectedRole.equals("Student")) {
