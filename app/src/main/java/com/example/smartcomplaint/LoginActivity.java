@@ -119,8 +119,7 @@ public class LoginActivity extends AppCompatActivity {
                 startActivity(intent);
                 finish();
             }
-     else if (result == -1 || result == -3) {
-
+        }else if (result == -1 || result == -3) {
             if (selectedRole.equals("Student")) {
                 showRegistrationPrompt();
             } else {
